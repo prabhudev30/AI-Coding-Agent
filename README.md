@@ -87,22 +87,34 @@ Do not put real credentials in the repository.
 
 ## Live Demo
 
-Try the deployed application:
-
-[AI Coding Agent – Streamlit App](https://ai-coding-agent-bc4pwsnyiwimg48kf4rtu2.streamlit.app/)
+[Open AI Coding & Document Extraction Agent](https://ai-coding-agent-bc4pwsnyiwimg48kf4rtu2.streamlit.app/)
 
 ## Invoice Processing Evidence
 
-This section demonstrates individual invoice processing, validation, report generation, and duplicate invoice protection.
+### Successful Invoice Processing
 
-### 1. Successful Invoice Processing
+![Successful Invoice Processing](./fb8ca7e3-6024-4cd1-88e1-d2bfecf7eca4.jpg)
 
-![Invoice Processing Success](./fb8ca7e3-6024-4cd1-88e1-d2bfecf7eca4.jpg)
+### Extraction Logs
 
-### 2. Extraction Logs
+![Extraction Logs](./57f8a0fd-7e28-43a5-8551-efb25c36c5f6.jpg)
 
-![Invoice Extraction Logs](./57f8a0fd-7e28-43a5-8551-efb25c36c5f6.jpg)
+### Generated Invoice Report
 
-### 3. Generated Invoice Report
+[View Meera Iyer Invoice Report](./Meera-Iyer-INV-2026-2004-billing-report.md)## Live Demo
 
-[View Meera Iyer – INV-2026-2004 Billing Report](./Meera-Iyer-INV-2026-2004-billing-report.md)
+[Open AI Coding & Document Extraction Agent](https://ai-coding-agent-bc4pwsnyiwimg48kf4rtu2.streamlit.app/)
+
+## Invoice Processing Evidence
+
+### Successful Invoice Processing
+
+![Successful Invoice Processing](./fb8ca7e3-6024-4cd1-88e1-d2bfecf7eca4.jpg)
+
+### Extraction Logs
+
+![Extraction Logs](./57f8a0fd-7e28-43a5-8551-efb25c36c5f6.jpg)
+
+### Generated Invoice Report
+
+[View Meera Iyer Invoice Report](./Meera-Iyer-INV-2026-2004-billing-report.md)
