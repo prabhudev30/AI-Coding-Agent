@@ -1,0 +1,15 @@
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.streamlit/secrets.toml
+extracted/*
+!extracted/.gitkeep
+# Generated local outputs
+Files extraction/
+Logs.md
+
+# Local backups
+backups/
