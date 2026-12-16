@@ -84,3 +84,25 @@ Do not put real credentials in the repository.
 - Uploaded documents are untrusted input.
 - The application does not execute uploaded source code.
 - Use fictional or properly authorized data. Do not upload confidential information.
+
+## Live Demo
+
+Try the deployed application:
+
+[AI Coding Agent – Streamlit App](https://ai-coding-agent-bc4pwsnyiwimg48kf4rtu2.streamlit.app/)
+
+## Invoice Processing Evidence
+
+This section demonstrates individual invoice processing, validation, report generation, and duplicate invoice protection.
+
+### 1. Successful Invoice Processing
+
+![Invoice Processing Success](./fb8ca7e3-6024-4cd1-88e1-d2bfecf7eca4.jpg)
+
+### 2. Extraction Logs
+
+![Invoice Extraction Logs](./57f8a0fd-7e28-43a5-8551-efb25c36c5f6.jpg)
+
+### 3. Generated Invoice Report
+
+[View Meera Iyer – INV-2026-2004 Billing Report](./Meera-Iyer-INV-2026-2004-billing-report.md)
