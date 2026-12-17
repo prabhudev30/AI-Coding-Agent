@@ -76,7 +76,7 @@ def process_invoice_upload(
             text, ("Billing Email", "Customer Email", "Email"), required=False
         )
         currency = (
-            "INR" if re.search(r"(?i)(₹|\bINR\b|\bRs\.?)", raw_amount)
+            "INR" if re.search(r"(?i)(₹|\bINR\b|\bRs\.?)", text)
             else "Unspecified"
         )
 
@@ -132,7 +132,13 @@ All required invoice fields were extracted and validated.
 
         return {
             "customer": customer,
+            "customer_id": customer_id,
+            "email": email,
             "invoice_number": invoice_number,
+            "invoice_date": invoice_date,
+            "due_date": due_date,
+            "amount": amount,
+            "currency": currency,
             "filename": report_name,
             "source": filename,
             "markdown": report,
@@ -146,3 +152,94 @@ All required invoice fields were extracted and validated.
             f"{type(exc).__name__}: {exc}",
         )
         raise
+
+def process_invoice_batch(
+    uploads,
+    output_root: str | Path = "Files extraction",
+) -> dict:
+    """Process invoices independently and classify previously processed invoices."""
+    results = []
+    already_processed = []
+    errors = []
+    seen = set()
+
+    for item in uploads:
+        filename = "Unknown"
+        try:
+            if not isinstance(item, (tuple, list)) or len(item) != 2:
+                raise ValueError("Each upload must contain a filename and file bytes.")
+
+            filename, data = item
+
+            if not isinstance(filename, str) or not filename.strip():
+                raise ValueError("Uploaded document must have a filename.")
+
+            text, _ = extract_text(filename, data)
+            if not text.strip():
+                raise ValueError("No selectable text was extracted. Scanned PDFs require OCR.")
+
+            customer = _field(text, ("Customer Name", "Customer", "Bill To"))
+            invoice_number = _field(
+                text, ("Invoice Number", "Invoice No.", "Invoice No", "Invoice #")
+            )
+
+            duplicate_key = (
+                customer.casefold().strip(),
+                invoice_number.casefold().strip(),
+            )
+
+            if duplicate_key in seen:
+                already_processed.append({
+                    "filename": filename,
+                    "customer": customer,
+                    "invoice_number": invoice_number,
+                    "reason": "Duplicate customer and invoice number in this batch.",
+                })
+                continue
+
+            seen.add(duplicate_key)
+
+            try:
+                result = process_invoice_upload(filename, data, output_root)
+                results.append(result)
+            except FileExistsError as exc:
+                already_processed.append({
+                    "filename": filename,
+                    "customer": customer,
+                    "invoice_number": invoice_number,
+                    "reason": str(exc),
+                })
+
+        except Exception as exc:
+            errors.append({
+                "filename": filename,
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    log_event(
+        "SUCCESS" if not errors else "WARNING",
+        f"Invoice batch finished | Successful: {len(results)} | "
+        f"Already processed: {len(already_processed)} | Failed: {len(errors)}",
+    )
+
+    return {
+        "results": results,
+        "already_processed": already_processed,
+        "errors": errors,
+    }
+
+def invoices_to_csv(results: list[dict]) -> str:
+    """Return structured invoice results as UTF-8-compatible CSV text."""
+    import csv
+    from io import StringIO
+
+    columns = [
+        "customer", "customer_id", "email", "invoice_number",
+        "invoice_date", "due_date", "amount", "currency", "source",
+    ]
+    output = StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
+    writer.writeheader()
+    for result in results:
+        writer.writerow({key: result.get(key, "") for key in columns})
+    return output.getvalue()

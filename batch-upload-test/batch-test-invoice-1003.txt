@@ -1,0 +1,8 @@
+﻿Customer Name: Karthik Raj
+Customer ID: CUST-1003
+Email: karthik@example.com
+Invoice Number: INV-TEST-1003
+Invoice Date: 2026-12-13
+Due Date: 2026-12-28
+Total Amount: 15000.00
+Currency: INR

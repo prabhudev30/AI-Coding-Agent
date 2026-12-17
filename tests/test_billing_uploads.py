@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from src.billing_uploads import process_invoice_upload
+from src.billing_uploads import process_invoice_upload, process_invoice_batch
 
 
 def invoice(customer, number, amount="1250.00"):
@@ -103,3 +103,40 @@ def test_duplicate_invoice_cannot_overwrite_existing_report(tmp_path, monkeypatc
     logs = (tmp_path / "Logs.md").read_text(encoding="utf-8")
     assert logs.count("| SUCCESS |") == 1
     assert logs.count("| ERROR |") == 1
+
+
+def test_batch_classifies_existing_report_without_overwriting(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    output = tmp_path / "reports"
+    original = process_invoice_upload(
+        "original.txt", invoice("Alpha", "INV-1", "1250.00"), output
+    )
+    original_path = Path(original["path"])
+    original_content = original_path.read_text(encoding="utf-8")
+
+    outcome = process_invoice_batch(
+        [("duplicate.txt", invoice("Alpha", "INV-1", "9999.00"))],
+        output,
+    )
+
+    assert outcome["results"] == []
+    assert len(outcome["already_processed"]) == 1
+    assert outcome["errors"] == []
+    assert original_path.read_text(encoding="utf-8") == original_content
+    assert len(list(output.glob("*.md"))) == 1
+
+
+def test_batch_classifies_repeated_invoice_within_same_batch(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    output = tmp_path / "reports"
+    data = invoice("Alpha", "INV-1", "1250.00")
+
+    outcome = process_invoice_batch(
+        [("first.txt", data), ("second.txt", data)],
+        output,
+    )
+
+    assert len(outcome["results"]) == 1
+    assert len(outcome["already_processed"]) == 1
+    assert outcome["errors"] == []
+    assert len(list(output.glob("*.md"))) == 1

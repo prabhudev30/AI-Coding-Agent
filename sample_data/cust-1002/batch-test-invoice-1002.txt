@@ -1,0 +1,8 @@
+﻿Customer Name: Priya Sharma
+Customer ID: CUST-1002
+Email: priya@example.com
+Invoice Number: INV-TEST-1002
+Invoice Date: 2026-12-12
+Due Date: 2026-12-27
+Total Amount: 8500.00
+Currency: INR

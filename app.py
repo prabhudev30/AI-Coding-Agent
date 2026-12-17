@@ -5,12 +5,16 @@ from pathlib import Path
 from src.agent import process_upload
 from src.ai import ask_anything
 from src.billing import generate_sample_reports
-from src.billing_uploads import process_invoice_upload
+from src.billing_uploads import (
+    process_invoice_upload,
+    process_invoice_batch,
+    invoices_to_csv,
+)
 from src.logging_utils import log_event
 
 st.set_page_config(page_title="AI Coding & Document Agent", layout="wide")
 st.title("AI Coding & Document Extraction Agent")
-st.caption("Extract source code and business-document information into Markdown files. No CSV output.")
+st.caption("Extract source code and business documents, process invoices individually or in batches, and export structured results.")
 
 with st.sidebar:
     st.header("Agent settings")
@@ -64,7 +68,6 @@ if run:
             file_name="combined-extraction.md",
             mime="text/markdown",
         )
-        st.info("The app creates Markdown downloads only. It does not create CSV files.")
 
 st.divider()
 if st.button("Generate five sample customer reports"):
@@ -85,8 +88,123 @@ if st.button("Generate five sample customer reports"):
 
 
 st.divider()
+st.header("Batch Invoice Processing")
+st.caption(
+    "Upload multiple PDF, DOCX or TXT invoices together. Each invoice is "
+    "validated and processed independently. Failed files do not stop the batch."
+)
 
-st.divider()
+batch_uploads = st.file_uploader(
+    "Choose multiple customer invoices",
+    type=["pdf", "docx", "txt"],
+    accept_multiple_files=True,
+    key="batch_invoice_uploads",
+)
+
+run_invoice_batch = st.button(
+    "Process invoice batch",
+    type="primary",
+    disabled=not batch_uploads,
+    key="run_invoice_batch",
+)
+
+if run_invoice_batch and batch_uploads:
+    batch_inputs = [(upload.name, upload.getvalue()) for upload in batch_uploads]
+    with st.spinner("Processing invoices..."):
+        batch_outcome = process_invoice_batch(batch_inputs)
+
+    batch_results = batch_outcome["results"]
+    batch_already_processed = batch_outcome["already_processed"]
+    batch_errors = batch_outcome["errors"]
+
+    st.session_state["last_invoice_batch_results"] = batch_results
+    st.session_state["last_invoice_batch_already_processed"] = batch_already_processed
+    st.session_state["last_invoice_batch_errors"] = batch_errors
+
+    for result in batch_results:
+        st.session_state.setdefault("ai_uploaded_context", {})[
+            result["source"]
+        ] = result["markdown"]
+
+if "last_invoice_batch_results" in st.session_state:
+    batch_results = st.session_state["last_invoice_batch_results"]
+    batch_already_processed = st.session_state.get(
+        "last_invoice_batch_already_processed", []
+    )
+    batch_errors = st.session_state.get("last_invoice_batch_errors", [])
+
+    st.subheader("Batch results")
+    metric1, metric2, metric3, metric4 = st.columns(4)
+    metric1.metric("Invoices processed", len(batch_results))
+    metric2.metric("Already processed", len(batch_already_processed))
+    metric3.metric("Failed invoices", len(batch_errors))
+    metric4.metric(
+        "Files submitted",
+        len(batch_results) + len(batch_already_processed) + len(batch_errors),
+    )
+
+    if batch_results:
+        display_columns = [
+            "customer", "customer_id", "email", "invoice_number",
+            "invoice_date", "due_date", "amount", "currency", "source",
+        ]
+        st.dataframe(
+            [{key: result.get(key, "") for key in display_columns}
+             for result in batch_results],
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        from decimal import Decimal, InvalidOperation
+        totals = {}
+        for result in batch_results:
+            currency = result.get("currency") or "Unspecified"
+            try:
+                amount = Decimal(str(result.get("amount", "0")).replace(",", ""))
+                totals[currency] = totals.get(currency, Decimal("0")) + amount
+            except (InvalidOperation, ValueError):
+                continue
+
+        st.subheader("Processed invoice totals")
+        for currency, total in sorted(totals.items()):
+            st.metric(f"Total ({currency})", f"{total:,.2f}")
+
+        st.download_button(
+            "Download invoice results (CSV)",
+            data=invoices_to_csv(batch_results).encode("utf-8-sig"),
+            file_name="invoice-batch-results.csv",
+            mime="text/csv",
+            key="download_invoice_batch_csv",
+        )
+
+        st.subheader("Individual invoice reports")
+        for index, result in enumerate(batch_results):
+            with st.expander(
+                f"{result['customer']} - {result['invoice_number']}"
+            ):
+                st.markdown(result["markdown"])
+                st.download_button(
+                    "Download Markdown report",
+                    data=result["markdown"].encode("utf-8"),
+                    file_name=result["filename"],
+                    mime="text/markdown",
+                    key=f"batch-invoice-report-{index}",
+                )
+
+    if batch_already_processed:
+        st.subheader("Already processed - original reports preserved")
+        for item in batch_already_processed:
+            st.info(
+                f"{item['filename']}: {item['customer']} - "
+                f"{item['invoice_number']}. {item['reason']}"
+            )
+
+    if batch_errors:
+        st.subheader("Files requiring attention")
+        for error in batch_errors:
+            st.error(f"{error['filename']}: {error['error']}")
+
+
 st.header("Process customer invoices individually")
 st.caption(
     "Upload ONE invoice at a time. Each valid invoice gets its own Markdown "

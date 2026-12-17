@@ -13,7 +13,8 @@ A Python and Streamlit application that extracts source code and business docume
 - Refuse to overwrite an existing invoice report.
 - Optional Groq-powered explanations and summaries.
 - Fictional five-customer sample billing dataset.
-- No CSV output and no execution of uploaded source code.
+- Export batch invoice results as CSV.
+- Uploaded source code is never executed.
 
 ## Requirements
 
@@ -47,6 +48,15 @@ Never commit `.env`, real API keys or Streamlit secrets to GitHub.
 6. Upload the next invoice only after processing finishes.
 
 Each successful invoice receives its own report under `Files extraction/` and an individual entry in `Logs.md`. Existing reports are not overwritten. Scanned PDFs may require OCR.
+
+## Batch invoice workflow
+
+1. Open Batch Invoice Processing.
+2. Upload multiple PDF, DOCX or TXT invoices.
+3. Process the batch and review successful, previously processed and failed files.
+4. Download the combined CSV results or individual Markdown reports.
+
+Existing invoice reports are not overwritten.
 
 ## Sample data
 
@@ -86,22 +96,6 @@ Do not put real credentials in the repository.
 - Use fictional or properly authorized data. Do not upload confidential information.
 
 ## Live Demo
-
-[Open AI Coding & Document Extraction Agent](https://ai-coding-agent-bc4pwsnyiwimg48kf4rtu2.streamlit.app/)
-
-## Invoice Processing Evidence
-
-### Successful Invoice Processing
-
-![Successful Invoice Processing](./fb8ca7e3-6024-4cd1-88e1-d2bfecf7eca4.jpg)
-
-### Extraction Logs
-
-![Extraction Logs](./57f8a0fd-7e28-43a5-8551-efb25c36c5f6.jpg)
-
-### Generated Invoice Report
-
-[View Meera Iyer Invoice Report](./Meera-Iyer-INV-2026-2004-billing-report.md)## Live Demo
 
 [Open AI Coding & Document Extraction Agent](https://ai-coding-agent-bc4pwsnyiwimg48kf4rtu2.streamlit.app/)
 

@@ -1,0 +1,8 @@
+﻿Customer Name: Rahul Kumar
+Customer ID: CUST-1005
+Email: rahul@example.com
+Invoice Number: INV-TEST-1005
+Invoice Date: 2026-12-15
+Due Date: 2026-12-30
+Total Amount: 18500.00
+Currency: INR

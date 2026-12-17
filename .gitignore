@@ -1,4 +1,4 @@
-.env
+﻿.env
 .venv/
 venv/
 __pycache__/
@@ -13,3 +13,8 @@ Logs.md
 
 # Local backups
 backups/
+.venv312/
+streamlit-startup-test.log
+streamlit-startup-error.log
+diagnostic-output/
+.streamlit/

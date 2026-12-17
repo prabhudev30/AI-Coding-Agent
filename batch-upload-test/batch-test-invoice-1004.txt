@@ -1,0 +1,8 @@
+﻿Customer Name: Meena Devi
+Customer ID: CUST-1004
+Email: meena@example.com
+Invoice Number: INV-TEST-1004
+Invoice Date: 2026-12-14
+Due Date: 2026-12-29
+Total Amount: 9750.00
+Currency: INR
