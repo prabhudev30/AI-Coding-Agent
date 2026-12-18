@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from pathlib import Path
 
 from src.extractors import extract_text
@@ -25,7 +26,17 @@ def _field(text: str, labels: tuple[str, ...], required: bool = True) -> str:
     return value
 
 
+def _validate_date(value: str, field_name: str) -> date:
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(
+            f"Invalid {field_name}: {value}. Use YYYY-MM-DD."
+        ) from exc
+
+
 def _amount(value: str) -> str:
+
     match = re.search(r"(\d[\d,]*(?:\.\d{1,2})?)", value)
     if not match:
         raise ValueError(f"Invalid invoice amount: {value}")
@@ -64,6 +75,11 @@ def process_invoice_upload(
         )
         invoice_date = _field(text, ("Invoice Date", "Date"))
         due_date = _field(text, ("Due Date", "Payment Due Date"))
+        parsed_invoice_date = _validate_date(invoice_date, "invoice date")
+        parsed_due_date = _validate_date(due_date, "due date")
+        if parsed_due_date < parsed_invoice_date:
+            raise ValueError("Due date cannot be earlier than invoice date.")
+
         raw_amount = _field(
             text, ("Total Amount", "Total Due", "Amount Due", "Grand Total", "Total")
         )
@@ -197,11 +213,10 @@ def process_invoice_batch(
                 })
                 continue
 
-            seen.add(duplicate_key)
-
             try:
                 result = process_invoice_upload(filename, data, output_root)
                 results.append(result)
+                seen.add(duplicate_key)
             except FileExistsError as exc:
                 already_processed.append({
                     "filename": filename,

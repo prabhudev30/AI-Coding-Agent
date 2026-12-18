@@ -40,7 +40,7 @@ if run:
             result = process_upload(upload.name, upload.getvalue(), mode=mode, use_ai=include_ai)
             results.append(result)
             st.session_state.setdefault("ai_uploaded_context", {})[upload.name] = result["markdown"]
-            st.success(f"Processed {upload.name} Ã¢â€ â€™ {result['filename']}")
+            st.success(f"Processed {upload.name} - {result['filename']}")
             with st.expander(f"Preview: {result['filename']}"):
                 st.markdown(result["markdown"])
         except Exception as exc:

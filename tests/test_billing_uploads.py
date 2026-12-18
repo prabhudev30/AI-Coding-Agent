@@ -140,3 +140,38 @@ def test_batch_classifies_repeated_invoice_within_same_batch(tmp_path, monkeypat
     assert len(outcome["already_processed"]) == 1
     assert outcome["errors"] == []
     assert len(list(output.glob("*.md"))) == 1
+
+
+def test_rejects_invalid_calendar_date(tmp_path):
+    data = invoice("Date Customer", "INV-DATE").replace(
+        b"2026-12-01", b"2026-02-30"
+    )
+    with pytest.raises(ValueError, match="Invalid invoice date"):
+        process_invoice_upload("bad-date.txt", data, tmp_path / "reports")
+
+
+def test_rejects_due_date_before_invoice_date(tmp_path):
+    data = invoice("Date Customer", "INV-ORDER").replace(
+        b"2026-12-31", b"2026-11-30"
+    )
+    with pytest.raises(ValueError, match="earlier than invoice date"):
+        process_invoice_upload("wrong-order.txt", data, tmp_path / "reports")
+
+
+def test_failed_invoice_does_not_block_valid_duplicate_in_batch(
+    tmp_path, monkeypatch
+):
+    monkeypatch.chdir(tmp_path)
+    invalid = invoice("Alpha", "INV-RETRY").replace(
+        b"2026-12-01", b"2026-02-30"
+    )
+    valid = invoice("Alpha", "INV-RETRY")
+
+    outcome = process_invoice_batch(
+        [("invalid.txt", invalid), ("valid.txt", valid)],
+        tmp_path / "reports",
+    )
+
+    assert len(outcome["errors"]) == 1
+    assert len(outcome["results"]) == 1
+    assert outcome["already_processed"] == []
