@@ -15,7 +15,7 @@ A Python and Streamlit application that extracts source code and business docume
 - Fictional five-customer sample billing dataset.
 - Export batch invoice results as CSV.
 - Uploaded source code is never executed.
-- - Validate ISO-format invoice dates and ensure the due date is not earlier than the invoice date.
+- Validate ISO-format invoice dates and ensure the due date is not earlier than the invoice date.
 
 ## Requirements
 
